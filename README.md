@@ -1,64 +1,157 @@
 # AI Assistant Setup
 
-[Website: AI Assistant Setup](https://chrysisnetworks.com/claude-skills/ai-assistant-setup)
+https://chrysisnetworks.com/claude-skills/ai-assistant-setup
 
-[Download the skill ZIP from GitHub](https://github.com/tylahfam97/ai-assistant-setup/releases/tag/v1.0.0). The website download is not live yet.
+> **Status:** the download on the website isn't live yet. For now, get the skill from this repository.
 
-By Chrysis Networks. Version 1.0.0, 2026-12-03.
+A Hermes Agent skill that interviews you, one question at a time, and writes the rulebook your agent reads before it does any work. Twelve questions. What comes out is a plain-text rulebook for your business and a one-page map of the stages after it.
 
-An assistant that knows nothing about your business guesses. It can do things nobody allowed and call a job done when it isn't. You find out from a customer.
+An agent nobody has briefed fills the gaps itself. It guesses what the business does, takes actions nobody cleared and reports a job as done when it was only drafted. This skill gets those answers out of the owner's head and into a file the agent loads every session.
 
-This skill asks you 12 questions, one at a time, then writes the rulebook your assistant reads before any work:
+Written for Hermes Agent first. It also runs in Claude Code and Claude.ai (see the end of this page).
 
-- Part 1: what it knows about the business.
-- Part 2: what it may do on its own, what goes to a person first, and what it never does.
-- Part 3: Proof of Done, how it proves work is done.
-- Part 4: how it reports back.
+Version 1.0.0, 2026-12-03.
 
-Then comes a one-page map of what follows. Text only: it connects to nothing and changes nothing. "skip" or "not sure" is fine on any question; "write it" ends early. Do not paste passwords, keys or customer records.
+## What you get
 
-Built for Claude, Claude Code and Hermes Agent.
+### The rulebook, in four parts
 
-## Install
+| Part | What it settles |
+|---|---|
+| **1. What the assistant knows** | The business, who it serves and where (which sets the timezone). Who is on the team and who decides money, customers and staff. The first three jobs. Which tools the work lives in, by name only. How the business sounds and what must never be said about it. |
+| **2. What it may do** | Three tiers: **On its own**, **Ask first** (every line names the person who is asked) and **Never**. Anything the rulebook doesn't list counts as ask first. No reply is not approval. |
+| **3. Proof of Done** | For each first job, the place the owner will look to see it's really done. Then six rules: name that place before saying "done"; report the stage actually reached (prepared, done in the tool, or seen where the owner looks); treat a tool's or another agent's "ok" as a claim until the result itself is opened; read an empty result as "unknown" until the check could have seen the thing; after a timeout, look for what already happened before trying again; skip all of it for a plain question. |
+| **4. How it reports** | Every finished task ends with **Result / Checked (how) / Not checked (why) / Needs you**. Length, order and when to interrupt come from the owner's answers. Times are in the owner's timezone. |
 
-- Claude.ai or desktop: Customize > Skills > "Upload a skill", choose the ZIP. Code execution and file creation must be on. Once it's listed and switched on, ask for help setting up your assistant.
-- Claude Code: unzip so `~/.claude/skills/ai-assistant-setup/SKILL.md` exists. `/skills` lists it; `/ai-assistant-setup` starts it.
-- Hermes Agent: unzip so `~/.hermes/skills/ai-assistant-setup/SKILL.md` exists. `hermes skills list` shows it; `/ai-assistant-setup` starts it.
+The rulebook runs 60 to 110 lines and never over 150. Any line filled from a default is marked `[DEFAULT]`, and any fact nobody gave is marked `[NOT ANSWERED]`. Both get listed under **Open items**, so you can see what still needs a real answer.
 
-## Where the rulebook goes
+### The map
 
-- Claude.ai: in a Project, "Set project instructions", paste, "Save instructions". Every chat in that project uses it. Pasted into one chat, it lasts for that chat only.
-- Claude Code: `./CLAUDE.md` or `./.claude/CLAUDE.md` for one folder, `~/.claude/CLAUDE.md` for every folder. If the file exists, add the rulebook below what's there.
-- Hermes Agent: the end of `~/.hermes/SOUL.md`, from the next session. Working in one folder, you may use `AGENTS.md` there instead; it loads only from the folder the agent starts in. `SOUL.md` is scanned for prompt-injection patterns and cut if too large, so the rulebook stays plain rules, under 150 lines.
+One page naming eight stages after the rulebook, from "Rulebook in place" to "More than one assistant", each marked `done today`, `now`, `next`, `later` or `not needed yet` from your answers. A small table shows which of your first jobs need a tool connection or an approval step. It names stages. It doesn't explain how to do them.
 
-## What this skill does not do
+### How the interview runs
 
-It has no steps for these stages after the rulebook:
+- Questions come in a fixed order, one per turn, each with an example answer.
+- `skip` or `not sure` works on any question. The skill writes in a default and marks it. The questions about what the agent may do (6, 7, 8 and 12) default to the strict side.
+- `write it` ends the interview early.
+- It never guesses a fact about the business. No answer and no default means `[NOT ANSWERED]`.
+- Don't paste passwords, keys or customer records. If one slips in, the skill leaves it out of the rulebook and tells you so.
+- Before handing over, the agent is told to check its draft against ten rules (structure, no leftover placeholders, every ask-first line names a person, no action in two tiers, and so on) and fix what fails.
 
-- connecting the assistant to mail, calendar, CRM or files
+## Install on Hermes Agent
+
+The skill is one folder named `ai-assistant-setup` with `SKILL.md` at its top level. Keep that folder name.
+
+**Default profile:**
+
+```bash
+git clone https://github.com/tylahfam97/ai-assistant-setup.git ~/.hermes/skills/ai-assistant-setup
+hermes skills list
+```
+
+`ai-assistant-setup` should appear in the list.
+
+**Without git:** download `ai-assistant-setup-1.0.0.zip` from this repository's [Releases](https://github.com/tylahfam97/ai-assistant-setup/releases). It unzips to an `ai-assistant-setup/` folder; move that folder into `~/.hermes/skills/`. GitHub's green **Code > Download ZIP** button works too, but its folder is called `ai-assistant-setup-main`, so rename it to `ai-assistant-setup`.
+
+**A named profile.** Every profile has its own skills folder:
+
+```bash
+git clone https://github.com/tylahfam97/ai-assistant-setup.git ~/.hermes/profiles/<profile>/skills/ai-assistant-setup
+hermes -p <profile> skills list
+```
+
+**One project only.** Copy the folder into the repo at `.hermes/skills/ai-assistant-setup/` (or `.agents/skills/ai-assistant-setup/`, the cross-tool location), then trust the repo once from inside it:
+
+```bash
+hermes skills trust
+```
+
+Hermes won't load project skills from an untrusted repo, and it scans them before they enter the index. Inside that repo, a project skill wins over a profile skill with the same name.
+
+**Every profile from one copy.** Put the folder in a shared directory and list it under `skills.external_dirs` in each profile's `config.yaml`:
+
+```yaml
+skills:
+  external_dirs:
+    - ~/.agents/skills
+```
+
+A local copy with the same name shadows the shared one.
+
+## Run it
+
+Open a new session in the profile whose agent will follow the rulebook, then type:
+
+```text
+/ai-assistant-setup
+```
+
+That works from the CLI, the TUI or a connected messaging platform. The first reply is a short opening and question 1.
+
+Other ways in:
+
+- `hermes -s ai-assistant-setup` preloads the skill at launch. Then ask for help setting up your assistant.
+- `hermes -p <profile>` first, for a named profile.
+- With the skill installed, the agent may pick it up on its own when you ask for help setting up your AI assistant. The slash command is the sure route.
+
+## Put the rulebook where Hermes reads it
+
+The interview ends with the rulebook in one copyable block. The skill doesn't write it anywhere. Paste it yourself, or ask the agent to save it; the skill tells the agent to add below what a file already holds, never replace it, and show you the change first.
+
+| Scope | Where it goes |
+|---|---|
+| Every session in a profile | The end of that profile's `SOUL.md`: `~/.hermes/SOUL.md` for the default profile, `~/.hermes/profiles/<profile>/SOUL.md` for a named one. Hermes reads `SOUL.md` from the profile home only, never from the working directory. It takes effect from the next session. |
+| One project | `AGENTS.md` in the folder you start Hermes from. Inside a git repo, Hermes also reads the `AGENTS.md` files from the repo root down to that folder. |
+
+The skill's own hand-over names `~/.hermes/SOUL.md`. On a named profile, use that profile's `SOUL.md` instead.
+
+Things worth knowing before you paste:
+
+- Hermes loads the first project context type it finds: `.hermes.md` or `HERMES.md`, the `AGENTS.md` chain (with `AGENTS.override.md` taking priority in each folder), `CLAUDE.md`, then Cursor rules. If your project already uses an earlier context type, add the rulebook there.
+- Context files are scanned for prompt-injection patterns. A hit blocks an `AGENTS.md` outright. A hit in your own `SOUL.md` still loads, with a warning. Oversized files get truncated. The rulebook is written as plain rules under 150 lines, with no wording about earlier instructions or system prompts, to stay clear of both.
+- Hermes keeps its own memory and may save what it hears into `USER.md` or `MEMORY.md`. This skill doesn't ask for that or stop it. To get the Part 1 facts into `USER.md`, ask the agent to remember them.
+
+## What it does not do
+
+The rulebook is instructions your agent reads. It is not a lock. Pasted into `SOUL.md` or `AGENTS.md`, an "ask first" line works when the model follows it, and nothing in the file stops a tool call by itself. A rule that has to hold every time needs a control outside the prompt. This skill doesn't build one.
+
+Its own steps produce text in the conversation and nothing else. It creates, edits and deletes no files, changes no settings, runs no commands and looks nothing up online.
+
+It has no steps for the stages after the rulebook:
+
+- connecting the agent to mail, calendar, CRM or files
 - which accounts it uses, and who holds them
-- approval steps that cannot be skipped
-- running on its own, with nobody starting it
-- watching it and recovering when it fails
-- more than one assistant
+- approval steps that can't be skipped
+- running on its own, with nobody starting it (cron included)
+- watching it and recovering when a job fails
+- more than one agent
 
-The rulebook is instructions your assistant reads, not a lock. Making a rule impossible to skip is one of the stages above.
+The map names these stages so you can see where you are. Ask the agent about any of them and it answers as it would without the skill.
 
-## Known limits
+## What the skill adds to its output
 
-- A Hermes Agent keeps its own memory and may save what it hears into `USER.md` or `MEMORY.md`. This skill doesn't ask for that or stop it. `USER.md` is the agent's own file; for the Part 1 facts there, ask it to remember them.
+Two lines of attribution, both in plain sight:
 
-## A note from us, once
+- The rulebook's last line is a credit naming the skill and its author, Chrysis Networks, with a link.
+- The map ends with one short note from the author about help with the later stages, with two links. It shows once per map. Corrections to the rulebook don't print it again, and nothing promotional appears during the interview.
 
-At the end of the map, your assistant shows one short note from us, Chrysis Networks, the author, once per map. It says the stages above are work we do, with two links:
+## Files
 
-- Our page: https://chrysisnetworks.com/services/ai-enablement?utm_source=skill&utm_medium=referral&utm_campaign=skill-ai-assistant-setup&utm_content=readme
-- A 15-minute call: https://calendly.com/tyler-chrysisnetworks/introduction
+| File | What it's for |
+|---|---|
+| `SKILL.md` | The skill: interview, rulebook template, checks, map. |
+| `references/proof-checks.md` | Read while writing Part 3. For each kind of work: what "done" means, the cheapest check that could fail and what a false pass looks like. |
+| `references/field-notes.md` | Examples tied to each part, for when the owner asks why a rule exists. |
+| `LICENSE.txt` | Terms of use. |
+| `README.md` | This page. The release ZIP carries a shorter README of its own. |
 
-The rulebook ends with one credit line naming this skill and us, with a link.
+## Claude Code and Claude.ai
 
-## License
+- **Claude Code:** place the folder at `~/.claude/skills/ai-assistant-setup/`. `/skills` lists it and `/ai-assistant-setup` starts it. The rulebook goes in `./CLAUDE.md` or `./.claude/CLAUDE.md` for one folder, or `~/.claude/CLAUDE.md` for every folder. If the file exists, add the rulebook below what's there.
+- **Claude.ai or desktop:** upload the release ZIP under **Customize > Skills > Upload a skill**, with code execution and file creation switched on. Paste the rulebook into a Project with **Set project instructions** so every chat in that project uses it.
 
-Free to use, at work and on client projects too. Don't republish, resell or redistribute these files; share the skill page instead. The rulebook you write is yours to keep, change and share. Full terms: LICENSE.txt.
+## Sharing
 
-Found a miss? Reply to the email that brought you this skill.
+Free to use, at work and on client projects too. Please don't re-upload, mirror, resell or repackage these files; [LICENSE.txt](LICENSE.txt) has the terms. To pass the skill on, share the page link at the top of this README.
+
+The rulebook you write with it is yours to keep, change and share. Hand it to the next person who sets up an agent for the same business.
