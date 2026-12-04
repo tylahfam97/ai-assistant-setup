@@ -2,7 +2,7 @@
 
 https://chrysisnetworks.com/claude-skills/ai-assistant-setup
 
-> **Status:** the download on the website isn't live yet. For now, get the skill from this repository.
+> The website page is live. Email delivery through the website is not enabled yet. Install from this repository or download the [release ZIP](https://github.com/tylahfam97/ai-assistant-setup/releases/tag/v1.0.0).
 
 A Hermes Agent skill that interviews you, one question at a time, and writes the rulebook your agent reads before it does any work. Twelve questions. What comes out is a plain-text rulebook for your business and a one-page map of the stages after it.
 
@@ -42,7 +42,17 @@ One page naming eight stages after the rulebook, from "Rulebook in place" to "Mo
 
 The skill is one folder named `ai-assistant-setup` with `SKILL.md` at its top level. Keep that folder name.
 
-**Default profile:**
+**Default profile with Node.js and npm:** run the third-party `skills` installer against this public repository:
+
+```bash
+DISABLE_TELEMETRY=1 npx --yes skills@1.10.1 add tylahfam97/ai-assistant-setup \
+  --skill ai-assistant-setup --agent hermes-agent --global --yes
+hermes skills list
+```
+
+This installs into `~/.hermes/skills/ai-assistant-setup/`. For a named profile or custom Hermes home, use manual placement below. For an exact v1.0.0 snapshot rather than the repository's current version, use the release ZIP.
+
+**Default profile without `npx`:**
 
 ```bash
 git clone https://github.com/tylahfam97/ai-assistant-setup.git ~/.hermes/skills/ai-assistant-setup
